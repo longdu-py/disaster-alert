@@ -7,6 +7,8 @@ const updateTimeEl = document.getElementById('updateTime');
 const mapPoints = document.getElementById('mapPoints');
 const knowledgeWrap = document.getElementById('knowledgeWrap');
 const saveWrap = document.getElementById('saveWrap');
+const locateBtn = document.getElementById('locateBtn');
+const locationDebug = document.getElementById('locationDebug');
 
 // 模拟灾害预警数据
 let disasterData = [
@@ -108,7 +110,7 @@ function renderAlert(){
     })
 }
 
-// 渲染地图点位
+// 渲染地图灾害点位
 function renderMap(){
     mapPoints.innerHTML = "";
     mapPointList.forEach(p=>{
@@ -118,6 +120,34 @@ function renderMap(){
         dot.style.top = p.top;
         mapPoints.appendChild(dot);
     })
+}
+
+// 在地图绘制用户当前位置标记
+function renderUserLocation(lat, lng) {
+    // 删除旧标记
+    const oldMarker = document.getElementById('userMarker');
+    if(oldMarker) oldMarker.remove();
+
+    const marker = document.createElement('div');
+    marker.id = 'userMarker';
+    marker.style.position = 'absolute';
+    marker.style.width = '16px';
+    marker.style.height = '16px';
+    marker.style.borderRadius = '50%';
+    marker.style.background = '#00ccff';
+    marker.style.border = '2px solid #fff';
+    marker.style.transform = 'translate(-50%, -50%)';
+    marker.style.zIndex = '99';
+    marker.title = `我的位置 纬度:${lat.toFixed(4)} 经度:${lng.toFixed(4)}`;
+
+    // 经纬度映射到简易中国地图百分比范围
+    // 经度 75 ~ 135 ｜纬度 20 ~ 50
+    const leftPercent = 10 + (Number(lng) - 75) / 60 * 80;
+    const topPercent = 80 - (Number(lat) - 20) / 30 * 70;
+
+    marker.style.left = `${leftPercent}%`;
+    marker.style.top = `${topPercent}%`;
+    mapPoints.appendChild(marker);
 }
 
 // 渲染科普
@@ -147,8 +177,57 @@ refreshBtn.onclick = ()=>{
     const now = new Date();
     const timeStr = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
     updateTimeEl.innerText = `数据更新时间：${timeStr}`;
-    alert("预警数据已刷新（演示模拟数据）");
+    alert("预警模拟数据已刷新");
 }
+
+// 获取定位函数（仅点击触发，解决浏览器拦截）
+function getUserLocation(){
+    locationDebug.innerText = "📍 正在请求位置授权，请在弹窗点击【允许】...";
+    if(!navigator.geolocation){
+        locationDebug.innerText = "❌ 当前浏览器不支持定位功能，建议使用Chrome/Edge";
+        return;
+    }
+    const geoOption = {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0
+    };
+    navigator.geolocation.getCurrentPosition(
+        function(pos){
+            const lat = pos.coords.latitude;
+            const lng = pos.coords.longitude;
+            const accuracy = pos.coords.accuracy;
+            locationDebug.innerHTML = `
+                ✅ 定位成功<br>
+                纬度：${lat.toFixed(6)}｜经度：${lng.toFixed(6)}<br>
+                定位精度：±${accuracy}米
+                ${accuracy > 500 ? "<br>提示：精度大于500米，仅城市级定位（电脑无GPS为正常现象）" : ""}
+            `;
+            renderUserLocation(lat, lng);
+        },
+        function(err){
+            let errMsg = "";
+            switch(err.code){
+                case err.PERMISSION_DENIED:
+                    errMsg = "❌ 你拒绝了位置权限，请点击地址栏左侧锁图标，开启网站【位置】权限后重试";
+                    break;
+                case err.POSITION_UNAVAILABLE:
+                    errMsg = "❌ 位置信息获取失败，网络或设备定位模块异常";
+                    break;
+                case err.TIMEOUT:
+                    errMsg = "❌ 定位请求超时，检查网络或手机GPS是否开启";
+                    break;
+                default:
+                    errMsg = `❌ 定位未知错误：${err.message}`;
+            }
+            locationDebug.innerText = errMsg;
+        },
+        geoOption
+    )
+}
+
+// 绑定定位点击事件
+locateBtn.addEventListener('click', getUserLocation);
 
 // 页面初始化加载
 window.onload = ()=>{
