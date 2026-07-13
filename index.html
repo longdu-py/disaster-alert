@@ -7,85 +7,62 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <!-- 位置调试信息面板 -->
+    <div id="locationDebug" class="debug-panel">
+        📍 定位状态：等待点击获取位置
+    </div>
+
     <!-- 顶部导航 -->
     <header class="header">
-        <h1>🌪️ 自然灾害实时预警提醒</h1>
-        <div class="time-box" id="nowTime"></div>
+        <div class="container">
+            <h1 class="logo">🌪️ 自然灾害预警提醒系统</h1>
+            <div class="nav-group">
+                <button class="nav-btn active" data-tab="alert">实时预警</button>
+                <button class="nav-btn" data-tab="map">灾害地图</button>
+                <button class="nav-btn" data-tab="knowledge">防灾科普</button>
+                <button class="nav-btn" data-tab="save">自救指南</button>
+                <button id="locateBtn" class="locate-btn">📍 获取我的位置</button>
+            </div>
+        </div>
     </header>
 
-    <div class="container">
-        <!-- 定位按钮 -->
-        <div class="location-wrap">
-            <button id="getLocationBtn">📍 获取本地位置预警</button>
-            <p class="location-text" id="locationText">未获取定位</p>
-        </div>
-
-        <!-- 预警展示区域 -->
-        <section class="alert-box" id="alertBox">
-            <h2>实时预警信息</h2>
-            <div class="alert-empty" id="emptyTip">暂无本地灾害预警，注意日常防灾</div>
+    <main class="main container">
+        <!-- 实时预警页面 -->
+        <section class="page page-alert show">
+            <div class="top-tips">
+                <span id="updateTime">数据更新时间：2026-07-14</span>
+                <button id="refreshBtn">🔄 刷新预警</button>
+            </div>
+            <h2>最新灾害预警列表</h2>
             <div class="alert-list" id="alertList"></div>
         </section>
 
-        <!-- 灾害分级说明 -->
-        <section class="level-desc">
-            <h3>预警等级划分</h3>
-            <div class="level-row">
-                <span class="level blue">蓝色 IV级 一般</span>
-                <span class="level yellow">黄色 III级 较重</span>
-                <span class="level orange">橙色 II级 严重</span>
-                <span class="level red">红色 I级 特别严重</span>
+        <!-- 灾害地图页面 -->
+        <section class="page page-map">
+            <h2>全国灾害点位分布图</h2>
+            <div class="map-box" id="mapBox">
+                <div class="map-desc">简易模拟灾害点位，红色=严重灾害，橙色=较重，黄色=一般，蓝色=轻微；蓝色圆点为你的当前位置</div>
+                <div class="map-points" id="mapPoints"></div>
             </div>
         </section>
 
-        <!-- 防灾知识 -->
-        <section class="know-box">
-            <h2>各类灾害避险指南</h2>
-            <div class="know-grid">
-                <div class="know-card">
-                    <h4>🌊 暴雨洪涝</h4>
-                    <p>远离河道低洼，切断电源，不涉水行走，及时转移高处。</p>
-                </div>
-                <div class="know-card">
-                    <h4>🌋 地震避险</h4>
-                    <p>伏地、遮挡、手抓牢；远离外墙、阳台、吊灯，不乘坐电梯。</p>
-                </div>
-                <div class="know-card">
-                    <h4>🌀 台风</h4>
-                    <p>关好门窗，加固广告牌，不海边逗留，低洼地区提前撤离。</p>
-                </div>
-                <div class="know-card">
-                    <h4>⛰️ 山体滑坡泥石流</h4>
-                    <p>雨后远离陡坡山谷，遇滑坡向两侧横向快速逃离。</p>
-                </div>
-                <div class="know-card">
-                    <h4>❄️ 寒潮霜冻</h4>
-                    <p>做好保暖，防范道路结冰，户外作业注意防冻防滑。</p>
-                </div>
-                <div class="know-card">
-                    <h4>🔥 森林火灾</h4>
-                    <p>不野外用火，遇火情逆风逃生，及时拨打火警电话。</p>
-                </div>
-            </div>
+        <!-- 防灾科普 -->
+        <section class="page page-knowledge">
+            <h2>自然灾害科普知识库</h2>
+            <div class="knowledge-wrap" id="knowledgeWrap"></div>
         </section>
 
-        <!-- 紧急电话 -->
-        <section class="tel-box">
-            <h3>全国应急求助电话</h3>
-            <div class="tel-list">
-                <div class="tel-item">110 公安报警</div>
-                <div class="tel-item">119 火警</div>
-                <div class="tel-item">120 医疗急救</div>
-                <div class="tel-item">122 交通事故</div>
-                <div class="tel-item">12350 应急管理举报</div>
-            </div>
+        <!-- 自救指南 -->
+        <section class="page page-save">
+            <h2>各类灾害应急自救方法</h2>
+            <div class="save-wrap" id="saveWrap"></div>
         </section>
-    </div>
+    </main>
 
     <footer class="footer">
-        <p>自然灾害预警提醒平台 | 仅供防灾科普参考</p>
+        <p>本平台为前端演示网站，正式预警请以国家应急管理局、气象局官方发布为准</p>
     </footer>
 
-    <script src="main.js"></script>
+    <script src="app.js"></script>
 </body>
 </html>
